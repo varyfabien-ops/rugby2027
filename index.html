@@ -3,9 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Pronostics CDM Rugby 2027 — CSE</title>
+<title>Pronostics Rugby 2027 — CSE</title>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
-<style>@font-face{font-family:'Aptos';src:local('Aptos'),local('Aptos-Regular');font-weight:400;font-style:normal}@font-face{font-family:'Aptos';src:local('Aptos Medium'),local('Aptos-Medium');font-weight:500;font-style:normal}@font-face{font-family:'Aptos';src:local('Aptos Semibold'),local('Aptos-Semibold'),local('Aptos Bold');font-weight:600 700;font-style:normal}</style>
+<style>@font-face{font-family:'Aptos';src:local('Aptos'),local('Aptos-Regular');font-weight:400;font-style:normal}@font-face{font-family:'Aptos';src:local('Aptos Medium'),local('Aptos-Medium');font-weight:500;font-style:normal}@font-face{font-family:'Aptos';src:local('Aptos Semibold'),local('Aptos-Semibold'),local('Aptos Bold');font-weight:600 700;font-style:normal}
+.rugby-match{padding:12px 4px}
+.rugby-meta{font-size:13px;color:var(--text2);margin:4px 0}
+.rugby-pick{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:8px 0}
+.rugby-pick label{flex:1 1 120px;min-width:0}
+.rugby-pick label input,.rugby-pick label select{width:100%;margin-top:4px}
+.rugby-ranking{width:100%;border-collapse:collapse;text-align:left}
+.rugby-ranking caption{padding:10px;text-align:left;font-weight:700}
+.rugby-ranking th,.rugby-ranking td{padding:8px;border-bottom:1px solid var(--border);overflow-wrap:anywhere}
+</style>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 :root{
@@ -276,7 +285,7 @@ const ADMIN_PSEUDO = 'Admin CSE';
   <div class="auth-box">
     <div class="auth-logo">
       <div class="badge">CSE Astrea Monts — Concours Officiel</div>
-      <h1>COUPE DU MONDE DE RUGBY <span>2027</span></h1>
+      <h1>RUGBY <span>2027</span></h1>
       <p>Pronostics en temps réel</p>
     </div>
     <div class="auth-tabs">
@@ -340,8 +349,8 @@ const ADMIN_PSEUDO = 'Admin CSE';
     </div>
     <div class="hero-inner">
       <div class="hero-badge" id="hero-badge-el">CSE Astrea Monts — Concours Officiel</div>
-      <h1 id="hero-title-el">COUPE DU MONDE DE RUGBY <span>2027</span></h1>
-      <p id="hero-sub-el">Pronostics & Classement en temps réel — Australie</p>
+      <h1 id="hero-title-el">RUGBY <span>2027</span></h1>
+      <p id="hero-sub-el">Tournoi des Six Nations et Coupe du monde</p>
       <div class="hero-stats">
         <div class="hero-stat"><strong id="stat-participants">–</strong><span>PARTICIPANTS</span></div>
         <div class="hero-stat"><strong id="stat-matchs">-</strong><span>MATCHS RESTANTS</span></div>
@@ -353,7 +362,7 @@ const ADMIN_PSEUDO = 'Admin CSE';
 
   <nav>
     <div class="nav-row nav-row-1">
-      <button class="nav-tab active" data-page="accueil">ACCUEIL</button>
+      <button class="nav-tab active" data-page="accueil">TABLEAU DE BORD</button>
       <button class="nav-tab" data-page="pronostics">PRONOSTICS</button>
       <button class="nav-tab" data-page="classement">CLASSEMENT</button>
     </div>
@@ -371,7 +380,11 @@ const ADMIN_PSEUDO = 'Admin CSE';
   <!-- ACCUEIL -->
   <div id="page-accueil" class="page active">
     <div id="config-check"></div>
-    <div class="section-title">🏆 Tableau de bord</div>
+    <div class="section-title">Tableau de bord</div>
+    <div class="tab-sub" aria-label="Ouvrir une compétition">
+      <button type="button" onclick="goToPronoTab('Journée 1')">Tournoi des Six Nations</button>
+      <button type="button" onclick="goToPronoTab('poules')">Coupe du monde</button>
+    </div>
     <div class="my-stats">
       <div class="my-stat-card"><div class="my-stat-val" id="my-total">–</div><div class="my-stat-label">Mes points</div></div>
       <div class="my-stat-card"><div class="my-stat-val" id="my-rank">–</div><div class="my-stat-label">Mon classement</div></div>
@@ -386,21 +399,21 @@ const ADMIN_PSEUDO = 'Admin CSE';
 
     <div id="dashboard-cards">
       <div class="form-card" style="margin-bottom:0;text-align:center">
-        <div style="font-size:13px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">⏳ Prochain pronostic</div>
+        <div style="font-size:13px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">Prochains matchs</div>
         <div id="next-match-card" style="font-size:15px;color:var(--text2)">Chargement...</div>
       </div>
       <div class="form-card" style="margin-bottom:0;text-align:center">
-        <div style="font-size:13px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">📊 Dernier résultat</div>
+        <div style="font-size:13px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">Derniers résultats</div>
         <div id="last-result-card" style="font-size:15px;color:var(--text2)">Chargement...</div>
       </div>
     </div>
     <div class="section-title">🌎 À propos du concours</div>
     <div class="form-card">
       <p style="font-size:15px;color:var(--text2);line-height:1.9">
-        La Coupe du Monde de Rugby 2027 se déroulera du <strong style="color:var(--text)">1er octobre au 13 novembre 2027</strong> en Australie.
+        Le Tournoi des Six Nations se joue du <strong>5 février au 13 mars 2027</strong>. La Coupe du monde se déroule du <strong style="color:var(--text)">1er octobre au 13 novembre 2027</strong> en Australie.
       </p>
       <p style="font-size:15px;color:var(--text2);line-height:1.9;margin-top:10px">
-        Au programme : <strong style="color:var(--text)">24 équipes, 52 matchs</strong> et un seul trophée <svg width="16" height="16" viewBox="0 0 24 24" style="vertical-align:middle;margin-left:2px" fill="#345573"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+        Au programme : <strong style="color:var(--text)">15 matchs des Six Nations et 52 matchs de Coupe du monde</strong> et un seul trophée <svg width="16" height="16" viewBox="0 0 24 24" style="vertical-align:middle;margin-left:2px" fill="#345573"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
       </p>
       <p style="font-size:15px;color:var(--text2);line-height:1.9;margin-top:10px">
         Pronostique les résultats de chaque rencontre et tente de terminer en tête du classement !
@@ -414,60 +427,26 @@ const ADMIN_PSEUDO = 'Admin CSE';
       </p>
     </div>
 
-    <div class="section-title">🏉 Barème des points — Matchs</div>
-    <div class="form-card" style="padding:0;overflow:hidden;margin-bottom:1rem;border:1px solid var(--gold)">
-      <table style="width:100%;border-collapse:collapse;font-size:15px">
-        <thead>
-          <tr style="background:var(--bg3)">
-            <th style="padding:10px 14px;text-align:left;color:var(--text2);font-weight:600;border-bottom:1px solid var(--border);white-space:nowrap">Phase</th>
-            <th style="padding:10px 14px;text-align:center;color:var(--text2);font-weight:600;border-bottom:1px solid var(--border);white-space:nowrap">Bon résultat (1/N/2)</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr style="border-bottom:1px solid var(--border)"><td style="padding:10px 14px;color:var(--text)">Phase de poules</td><td style="padding:10px 14px;text-align:center;font-family:'Bebas Neue',sans-serif;font-size:1.2rem;color:var(--gold)">1 pt</td></tr>
-          <tr style="border-bottom:1px solid var(--border)"><td style="padding:10px 14px;color:var(--text)">Huitièmes de finale</td><td style="padding:10px 14px;text-align:center;font-family:'Bebas Neue',sans-serif;font-size:1.2rem;color:var(--gold)">3 pts</td></tr>
-          <tr style="border-bottom:1px solid var(--border)"><td style="padding:10px 14px;color:var(--text)">Quarts de finale</td><td style="padding:10px 14px;text-align:center;font-family:'Bebas Neue',sans-serif;font-size:1.2rem;color:var(--gold)">4 pts</td></tr>
-          <tr style="border-bottom:1px solid var(--border)"><td style="padding:10px 14px;color:var(--text)">Demi-finales</td><td style="padding:10px 14px;text-align:center;font-family:'Bebas Neue',sans-serif;font-size:1.2rem;color:var(--gold)">5 pts</td></tr>
-          <tr style="border-bottom:1px solid var(--border)"><td style="padding:10px 14px;color:var(--text)">Petite finale</td><td style="padding:10px 14px;text-align:center;font-family:'Bebas Neue',sans-serif;font-size:1.2rem;color:var(--gold)">6 pts</td></tr>
-          <tr><td style="padding:10px 14px;color:var(--text);font-weight:600">Finale</td><td style="padding:10px 14px;text-align:center;font-family:'Bebas Neue',sans-serif;font-size:1.2rem;color:var(--gold)">8 pts</td></tr>
-        </tbody>
-      </table>
-      <div style="padding:10px 14px;font-size:13px;color:var(--text3);border-top:1px solid var(--border)">
-        + Sur chaque match, deux questions bonus supplémentaires, valant chacune <strong style="color:var(--gold)">1 point fixe</strong> quelle que soit la phase :<br>
-        🟢 <strong>Bonus Offensif</strong> : combien d'essais seront marqués au total dans le match ? (nombre exact requis)<br>
-        🔴 <strong>Bonus Défensif</strong> : quelle équipe mènera à la mi-temps ? (domicile / égalité / extérieur)<br>
-        <em>Ces deux bonus ne sont proposés que pour les matchs de la phase de poules.</em>
-      </div>
-    </div>
-
-    <div class="section-title" style="margin-top:1rem">🎯 Barème des points — Pronostics spéciaux</div>
-    <div class="form-card" style="padding:0;overflow:hidden;border:1px solid var(--gold)">
-      <table style="width:100%;border-collapse:collapse;font-size:15px">
-        <thead>
-          <tr style="background:var(--bg3)">
-            <th style="padding:10px 14px;text-align:left;color:var(--text2);font-weight:600;border-bottom:1px solid var(--border);white-space:nowrap">Pronostic</th>
-            <th style="padding:10px 14px;text-align:center;color:var(--text2);font-weight:600;border-bottom:1px solid var(--border);white-space:nowrap">Points</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr style="border-bottom:1px solid var(--border)"><td style="padding:10px 14px;color:var(--text)">Vainqueur du tournoi</td><td style="padding:10px 14px;text-align:center;font-family:'Bebas Neue',sans-serif;font-size:1.2rem;color:var(--gold)">20 pts</td></tr>
-          <tr style="border-bottom:1px solid var(--border)"><td style="padding:10px 14px;color:var(--text)">Nombre exact de points marqués dans la compétition</td><td style="padding:10px 14px;text-align:center;font-family:'Bebas Neue',sans-serif;font-size:1.2rem;color:var(--gold)">10 pts</td></tr>
-          <tr><td style="padding:10px 14px;color:var(--text)">Top 4 — par équipe correcte</td><td style="padding:10px 14px;text-align:center;font-family:'Bebas Neue',sans-serif;font-size:1.2rem;color:var(--gold)">5 pts</td></tr>
-        </tbody>
-      </table>
-    </div>
-
   </div>
 
   <!-- PRONOSTICS -->
   <div id="page-pronostics" class="page">
+    <div class="tab-sub" id="competition-switch" role="group" aria-label="Compétition">
+      <button type="button" data-competition="six" onclick="selectCompetition('six')">Tournoi des Six Nations</button>
+      <button type="button" data-competition="cdm" onclick="selectCompetition('cdm')">Coupe du monde</button>
+    </div>
     <div class="tab-sub" id="prono-tabs"></div>
     <div id="prono-content"></div>
   </div>
 
   <!-- CLASSEMENT -->
   <div id="page-classement" class="page">
-    <div class="section-title">🏆 Classement général</div>
+    <div class="section-title">Classements</div>
+    <div class="tab-sub" id="ranking-switch" role="group" aria-label="Classement">
+      <button type="button" data-ranking="total" onclick="loadRanking('total')">Général</button>
+      <button type="button" data-ranking="six" onclick="loadRanking('six')">Six Nations</button>
+      <button type="button" data-ranking="cdm" onclick="loadRanking('cdm')">Coupe du monde</button>
+    </div>
     <div style="margin-bottom:1rem;display:flex;justify-content:flex-end">
       <button class="btn btn-outline btn-sm" onclick="loadRanking()">↻ Actualiser</button>
     </div>
@@ -741,7 +720,7 @@ function poolColor(phase) {
   return POOL_COLORS[phase.replace('Poule ', '').trim()] || null;
 }
 const PHASE_MULT = {'Huitièmes':3,'Quarts':4,'Demi-finales':5,'Petite finale':6,'Finale':8};
-// ── Scoring 1/N/2 + bonus offensif/défensif ────────────────────────────────
+// ── Barème rugby ────────────────────────────────
 // Résultat réel du match sous forme '1' (victoire domicile) / 'N' (nul) / '2' (victoire extérieur)
 function actualPick(res) {
   if (!res || res.home===null || res.home===undefined || res.away===null || res.away===undefined) return null;
@@ -753,23 +732,16 @@ function actualPick(res) {
 }
 // Détail des points gagnés par un joueur sur UN match, par source
 function matchPointsBreakdown(pred, res, phase) {
-  const out = { match: 0, bd: 0, bo: 0 };
-  if (!pred || !res) return out;
-  const mult = PHASE_MULT[phase] || 1;
-  const real = actualPick(res);
-  if (pred.pick && real && pred.pick === real) out.match = 1 * mult;
-  if (pred.bonus_off !== undefined && pred.bonus_off !== null && pred.bonus_off !== '' &&
-      res.bonus_off !== undefined && res.bonus_off !== null) {
-    if (Number(pred.bonus_off) === Number(res.bonus_off)) out.bo = 1;
-  }
-  if (pred.bonus_def && res.bonus_def) {
-    if (pred.bonus_def === res.bonus_def) out.bd = 1;
-  }
+  const out = { match:0, bd:0, bo:0 };
+  if (!pred?.pick || pred.pick !== actualPick(res)) return out;
+  const multiplier = PHASE_MULT[phase] || 1;
+  const hasDetail = numeric(pred.home) && numeric(pred.away);
+  const exact = hasDetail && (scoreMode(phase)
+    ? Number(pred.home) === Number(res.home) && Number(pred.away) === Number(res.away)
+    : Math.abs(pred.home - pred.away) === Math.abs(res.home - res.away));
+  out.match = multiplier * (exact ? 3 : 1);
   return out;
 }
-// Points gagnés par un joueur sur UN match : 1pt x multiplicateur de phase si bon 1/N/2,
-// + 1pt fixe si le nombre d'essais deviné (BO) est exactement juste,
-// + 1pt fixe si l'équipe menant à la mi-temps devinée (BD) est la bonne.
 function matchPoints(pred, res, phase) {
   const b = matchPointsBreakdown(pred, res, phase);
   return b.match + b.bd + b.bo;
@@ -784,7 +756,7 @@ function isPickCorrect(pred, res) {
 let appConfig = {
   badgeText: 'CSE Astrea Monts — Concours Officiel',
   heroTitle: 'COUPE DU MONDE DE RUGBY 2027',
-  heroSubtitle: 'Pronostics & Classement en temps réel — Australie',
+  heroSubtitle: 'Tournoi des Six Nations et Coupe du monde',
   accentColor: '#345573',
   rules: [
     "ARTICLE 1 – OBJET|Le CSE d'Astrea Monts organise un concours gratuit de pronostics sportifs à l'occasion de la Coupe du Monde de Rugby 2027. Ce concours a pour objectif de proposer une animation conviviale et fédératrice à destination des salariés, dans un cadre ludique et sans enjeu commercial.",
@@ -815,6 +787,35 @@ const KD_DEFAULT = [
   // Finale (index 15) — 13 novembre 2027
   '2027-11-13T18:00'
 ];
+const SIX_PHASES = ['Journée 1','Journée 2','Journée 3','Journée 4','Journée 5'];
+const SIX_FIXTURES = [
+  ["Journée 1", "Irlande", "Angleterre", 1801858200],
+  ["Journée 1", "Écosse", "Italie", 1801923000],
+  ["Journée 1", "France", "Pays de Galles", 1801932000],
+  ["Journée 2", "Italie", "Irlande", 1802527800],
+  ["Journée 2", "Écosse", "Pays de Galles", 1802536800],
+  ["Journée 2", "Angleterre", "France", 1802617800],
+  ["Journée 3", "Pays de Galles", "Irlande", 1803132600],
+  ["Journée 3", "Angleterre", "Italie", 1803141600],
+  ["Journée 3", "France", "Écosse", 1803222600],
+  ["Journée 4", "Écosse", "Irlande", 1804277400],
+  ["Journée 4", "Italie", "France", 1804342200],
+  ["Journée 4", "Pays de Galles", "Angleterre", 1804351200],
+  ["Journée 5", "Italie", "Pays de Galles", 1804947000],
+  ["Journée 5", "Angleterre", "Écosse", 1804956000],
+  ["Journée 5", "Irlande", "France", 1804968600]
+];
+const COMPETITION_LABELS = {six:'Tournoi des Six Nations', cdm:'Coupe du monde', total:'Général'};
+let selectedCompetition = 'six';
+let selectedRanking = 'total';
+const competitionOf = match => SIX_PHASES.includes(match.phase) ? 'six' : 'cdm';
+const scoreMode = phase => phase === 'Demi-finales' || phase === 'Finale';
+const canDraw = phase => SIX_PHASES.includes(phase) || phase.startsWith('Poule');
+const numeric = value => value !== null && value !== undefined && value !== '' && Number.isFinite(Number(value));
+const escapeRugby = value => String(value).replace(/[&<>"']/g, c => (
+  {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]
+));
+
 function buildMatches() {
   const m = []; let id = 1;
   Object.entries(GROUPS).forEach(([g, teams]) => {
@@ -842,6 +843,10 @@ function buildMatches() {
     const dl = KO_DEADLINES[i] || KD_DEFAULT[i] || '2027-11-13T18:00';
     m.push({ id: id++, home: KO_NAMES[i*2+1]||`Qualifié ${i*2+1}`, away: KO_NAMES[i*2+2]||`Qualifié ${i*2+2}`, phase: kp[i], deadline: new Date(dl) });
   }
+  // Stable IDs 1–52 remain tied to the existing World Cup data.
+  SIX_FIXTURES.forEach(([phase, home, away, kickoff], i) => {
+    m.push({id:53+i, home, away, phase, deadline:new Date(kickoff*1000)});
+  });
   return m;
 }
 // ALL_MATCHES initialized after config load (see applyConfig)
@@ -881,7 +886,7 @@ async function hashPassword(password) {
 // ── State ──────────────────────────────────────────────────────────────────
 let currentPseudo = null;
 let myPronos = {}, allResults = {}, specialResults = {}, mySpecial = {};
-let currentPronoTab = 'Quarts', saveTimers = {};
+let currentPronoTab = SIX_PHASES[0];
 
 // ── Utility ────────────────────────────────────────────────────────────────
 function showToast(msg, type='') {
@@ -901,7 +906,7 @@ function checkAndLockExpiredPronos() {
     // Verrouiller tous les inputs de ce match
     const row = document.querySelector(`[data-match-id="${m.id}"]`);
     if (!row) return;
-    row.querySelectorAll('input[type="number"]').forEach(inp => {
+    row.querySelectorAll('input, select, button[type="submit"]').forEach(inp => {
       if (!inp.disabled) {
         inp.disabled = true;
         inp.style.opacity = '0.5';
@@ -1013,18 +1018,6 @@ async function onLoginSuccess(pseudo) {
   document.getElementById('user-avatar').textContent = initials(pseudo);
   document.getElementById('account-name').textContent = pseudo;
   document.getElementById('account-avatar').textContent = initials(pseudo);
-  // Afficher position instantanément depuis snapshots
-  sb.from('ranking_snapshots').select('pseudo,points,exact,position,match_number')
-    .order('match_number', { ascending: false }).limit(300)
-    .then(({ data: snaps }) => {
-      if (!snaps || !snaps.length) return;
-      const lastMatch = Math.max(...snaps.map(s => s.match_number||0));
-      const me = snaps.find(s => s.pseudo === pseudo && s.match_number === lastMatch);
-      if (me) {
-        document.getElementById('my-rank').textContent = '#' + me.position;
-        document.getElementById('my-total').textContent = me.points;
-      }
-    });
   // Chargement parallèle
   await Promise.all([loadAppConfig(), loadResults(), loadMyPronos()]);
   await loadStats();
@@ -1078,16 +1071,17 @@ async function changePassword() {
 }
 
 // ── Scoring ────────────────────────────────────────────────────────────────
-function computeScore(pronos, special) {
+function computeScore(pronos, special, competition = 'total') {
   let points=0, pointsMatch=0, pointsBD=0, pointsBO=0;
   ALL_MATCHES.forEach(m => {
+    if (competition !== 'total' && competitionOf(m) !== competition) return;
     const res=allResults[m.id], pred=pronos[m.id];
     if (!res||!pred||!pred.pick) return;
     const b = matchPointsBreakdown(pred, res, m.phase);
     points += b.match + b.bd + b.bo;
     pointsMatch += b.match; pointsBD += b.bd; pointsBO += b.bo;
   });
-  if (special&&specialResults) {
+  if (competition !== 'six' && special&&specialResults) {
     if (special.winner&&specialResults.winner===special.winner) points+=20;
     (special.top4||[]).forEach(t=>{ if((specialResults.top4||[]).includes(t)) points+=5; });
     if (special.totalgoals!==undefined && special.totalgoals!=='' &&
@@ -1101,11 +1095,11 @@ function computeScore(pronos, special) {
 // ── Supabase helpers ───────────────────────────────────────────────────────
 async function loadMyPronos() {
   if (!sbReady||!currentPseudo) return;
-  const { data } = await sb.from('pronos').select('match_id,pick,bonus_off,bonus_def,special').eq('pseudo',currentPseudo);
+  const { data } = await sb.from('pronos').select('match_id,pick,home,away,bonus_off,bonus_def,special').eq('pseudo',currentPseudo);
   myPronos={}; mySpecial={};
   (data||[]).forEach(r => {
     if (r.match_id==='special') mySpecial=r.special||{};
-    else myPronos[r.match_id]={ pick:r.pick, bonus_off:r.bonus_off, bonus_def:r.bonus_def };
+    else myPronos[r.match_id]={ pick:r.pick, home:r.home, away:r.away, bonus_off:r.bonus_off, bonus_def:r.bonus_def };
   });
 }
 async function loadResults() {
@@ -1136,13 +1130,13 @@ function applyConfig() {
   // hero title: split on last space before year pattern to keep span
   const titleEl = document.querySelector('.hero h1');
   if (titleEl) {
-    const t = c.heroTitle || 'COUPE DU MONDE DE RUGBY 2027';
+    const t = 'RUGBY 2027';
     const match = t.match(/^(.*?)\s*(\d{4})\s*$/);
     if (match) titleEl.innerHTML = match[1]+' <span>'+match[2]+'</span>';
     else titleEl.textContent = t;
   }
   const sub = document.querySelector('.hero p');
-  if (sub) sub.textContent = c.heroSubtitle || '';
+  if (sub) sub.textContent = 'Tournoi des Six Nations et Coupe du monde';
   if (c.accentColor) {
     document.documentElement.style.setProperty('--gold', accentColor(c));
   }
@@ -1152,6 +1146,9 @@ function renderRulesPage() {
   const el = document.getElementById('rules-list');
   if (!el) return;
   el.innerHTML = (appConfig.rules || []).map(r => {
+    if (r.startsWith('ARTICLE 1')) return '<p><strong>Concours Rugby 2027 du CSE Astrea Monts.</strong> Le concours comprend le Tournoi des Six Nations et la Coupe du monde.</p>';
+    if (r.startsWith('ARTICLE 5')) return '<p><strong>Barème des matchs.</strong> Choisis 1 pour la première équipe, N pour le nul ou 2 pour la seconde, puis donne l’écart de points. Les deux demi-finales et la finale de la Coupe du monde se pronostiquent au score exact. La bonne issue vaut 1 point de base. L’issue avec le bon écart, ou le score exact, vaut 3 points de base. Une mauvaise issue vaut 0. En Coupe du monde, le coefficient est de 3 en huitièmes, 4 en quarts, 5 en demi-finales, 6 en petite finale et 8 en finale. Les pronostics spéciaux restent rattachés à la Coupe du monde.</p>';
+    if (r.startsWith('ARTICLE 6')) return '<p><strong>Classements.</strong> Le général additionne les points du Tournoi des Six Nations et de la Coupe du monde. Des joueurs à égalité de points occupent le même rang.</p>';
     const sep = r.indexOf('|');
     if (sep > -1) {
       const titre = r.slice(0, sep);
@@ -1172,16 +1169,6 @@ async function loadStats() {
   document.getElementById('stat-pronostics').textContent = count||0;
   const totalButs = Object.values(allResults).reduce((acc, r) => acc + (Number(r.home)||0) + (Number(r.away)||0), 0);
   document.getElementById('stat-buts').textContent = totalButs;
-}
-async function upsertProno(matchId, patch) {
-  if (!sbReady||!currentPseudo) return;
-  // Vérifier la deadline au moment de la sauvegarde
-  const match = ALL_MATCHES.find(m => m.id === matchId);
-  if (match && isLocked(match)) {
-    showToast('⛔ Ce pronostic est verrouillé — la date limite est dépassée.', 'error');
-    return;
-  }
-  await sb.from('pronos').upsert({ pseudo:currentPseudo, match_id:matchId, pick:patch.pick||null, bonus_off:patch.bonus_off||null, bonus_def:patch.bonus_def||null }, { onConflict:'pseudo,match_id' });
 }
 async function upsertSpecial() {
   if (!sbReady||!currentPseudo) return;
@@ -1278,79 +1265,40 @@ function renderProgression() {
 }
 
 // ── Dashboard cards ───────────────────────────────────────────────────────
+const dashboardDate = new Intl.DateTimeFormat('fr-FR',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Paris'});
 function renderNextMatch() {
   const el = document.getElementById('next-match-card');
-  if (!el) return;
-  if (!currentPseudo) { el.innerHTML = '<span style="color:var(--text3)">Connecte-toi pour voir ton prochain pronostic</span>'; return; }
-  const now = new Date();
-  // Trouver le prochain match non verrouillé sans pronostic
-  const next = ALL_MATCHES
-    .filter(m => {
-      if (isLocked(m)) return false;
-      const p = myPronos[m.id];
-      if (m.phase.startsWith('Poule')) return !(p && p.pick && p.bonus_def && p.bonus_off !== undefined && p.bonus_off !== null && p.bonus_off !== '');
-      return !(p && p.pick);
-    })
-    .sort((a,b) => a.deadline - b.deadline)[0];
-  if (!next) {
-    el.innerHTML = '<span style="color:var(--green)">✓ Tous tes pronostics sont à jour !</span>';
-    return;
-  }
-  const dl = new Date(next.deadline).getTime();
-  const countdown = formatCountdown(dl - now);
-  el.innerHTML = `
-    <div style="font-weight:600;color:var(--text);margin-bottom:4px;text-transform:uppercase;font-size:14px">
-      ${flag(next.home)}${next.home} <span style="color:var(--text3)">vs</span> ${next.away}${flagInline(next.away)}
-    </div>
-    <div style="font-size:13px;color:var(--text3);margin-bottom:6px">${next.phase}</div>
-    <div class="countdown" data-deadline="${dl}" style="font-size:14px;color:var(--gold)">${countdown}</div>
-    <button class="btn btn-gold btn-sm" style="margin-top:8px;font-size:13px;padding:5px 12px" onclick="goToPronoTab('${next.phase}')">Saisir →</button>`;
+  const upcoming = ALL_MATCHES.filter(m => !isLocked(m) && !allResults[m.id])
+    .sort((a,b) => a.deadline-b.deadline).slice(0,4);
+  el.innerHTML = upcoming.length ? upcoming.map(m => {
+    const pred = myPronos[m.id];
+    const saved = pred?.pick && numeric(pred.home) && numeric(pred.away);
+    return `<div class="rugby-match"><strong>${escapeRugby(m.home)} – ${escapeRugby(m.away)}</strong>
+      <p class="rugby-meta">${COMPETITION_LABELS[competitionOf(m)]} · ${dashboardDate.format(m.deadline)}</p>
+      <button class="btn btn-outline btn-sm" onclick="goToPronoTab('${m.phase}',${m.id})">${saved ? 'Voir mon pronostic' : 'Pronostiquer'}</button></div>`;
+  }).join('') : 'Aucun match à venir.';
 }
-
 function renderLastResult() {
   const el = document.getElementById('last-result-card');
-  if (!el) return;
-  if (!currentPseudo) { el.innerHTML = '<span style="color:var(--text3)">–</span>'; return; }
-  // Trouver le dernier match avec résultat officiel
-  const withResult = ALL_MATCHES
-    .filter(m => allResults[m.id] !== undefined && allResults[m.id] !== null)
-    .sort((a,b) => b.deadline - a.deadline)[0];
-  if (!withResult) {
-    el.innerHTML = '<span style="color:var(--text3)">Aucun résultat officiel pour l’instant</span>';
-    return;
-  }
-  const res = allResults[withResult.id];
-  const pred = myPronos[withResult.id];
-  // Calculer les points gagnés
-  let pts = 0, ptsLabel = '', ptsColor = 'var(--text3)', resultLabel = '';
-  if (pred && pred.pick) {
-    pts = matchPoints(pred, res, withResult.phase);
-    if (isPickCorrect(pred, res)) {
-      resultLabel = 'Bon résultat !'; ptsColor = 'var(--green)';
-    } else {
-      resultLabel = 'Raté'; ptsColor = 'var(--red)';
-    }
-    ptsLabel = pts === 0 ? '0 point' : pts === 1 ? '1 point' : pts + ' points';
-  } else {
-    resultLabel = 'Non pronostiqué'; ptsColor = 'var(--text3)'; ptsLabel = '';
-  }
-  const predStr = pred && pred.pick ? pred.pick : '–';
-  el.innerHTML = `
-    <div style="font-weight:600;color:var(--text);margin-bottom:4px;text-transform:uppercase;font-size:14px">
-      ${flag(withResult.home)}${withResult.home} <span style="color:var(--gold);font-family:'Bebas Neue',sans-serif;font-size:1.1rem">${res.home}-${res.away}</span> ${withResult.away}${flagInline(withResult.away)}
-    </div>
-    <div style="font-size:13px;color:var(--text3);margin-bottom:6px">${withResult.phase}</div>
-    <div style="font-size:14px;color:var(--text2);margin-bottom:4px">Ton pronostic : <strong style="color:var(--text)">${predStr}</strong></div>
-    <div style="font-size:15px;font-weight:600;color:${ptsColor}">${resultLabel}${ptsLabel ? ' — ' + ptsLabel : ''}</div>`;
+  const latest = ALL_MATCHES.filter(m => actualPick(allResults[m.id]))
+    .sort((a,b) => b.deadline-a.deadline).slice(0,4);
+  el.innerHTML = latest.length ? latest.map(m => {
+    const res = allResults[m.id], pred = myPronos[m.id];
+    const points = pred?.pick ? matchPoints(pred,res,m.phase) + ' pt(s)' : 'Aucun pronostic';
+    return `<div class="rugby-match"><strong>${escapeRugby(m.home)} ${res.home} – ${res.away} ${escapeRugby(m.away)}</strong>
+      <p class="rugby-meta">${COMPETITION_LABELS[competitionOf(m)]} · ${escapeRugby(points)}</p></div>`;
+  }).join('') : 'Aucun résultat officiel pour l’instant.';
 }
 
-function goToPronoTab(phase) {
+function goToPronoTab(phase, matchId) {
   document.querySelectorAll('.nav-tab').forEach(b=>b.classList.remove('active'));
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   document.querySelector('[data-page="pronostics"]').classList.add('active');
   document.getElementById('page-pronostics').classList.add('active');
+  selectedCompetition = SIX_PHASES.includes(phase) ? 'six' : 'cdm';
   currentPronoTab = phase.startsWith('Poule') ? 'poules' : phase;
   renderPronostics();
+  if (matchId) document.querySelector(`[data-match-id="${matchId}"]`)?.focus();
 }
 
 // ── Dashboard ──────────────────────────────────────────────────────────────
@@ -1376,7 +1324,7 @@ document.querySelectorAll('.nav-tab').forEach(btn => {
     const page = btn.dataset.page;
     document.getElementById('page-'+page).classList.add('active');
     if (page==='pronostics') renderPronostics();
-    if (page==='classement') loadRanking();
+    if (page==='classement') loadResults().then(() => loadRanking());
     if (page==='stats') { loadStats_page(); loadEvolutionChart(); }
   });
 });
@@ -1387,8 +1335,18 @@ function goToPage(page) {
 }
 
 // ── Pronostics ─────────────────────────────────────────────────────────────
+function selectCompetition(key) {
+  selectedCompetition = key;
+  currentPronoTab = key === 'six' ? SIX_PHASES[0] : 'poules';
+  renderPronostics();
+}
 function renderPronostics() {
-  const phases = ['Spéciaux','Phase de poules','Huitièmes','Quarts','Demi-finales','Petite finale','Finale'];
+  document.querySelectorAll('[data-competition]').forEach(button => {
+    const active = button.dataset.competition === selectedCompetition;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', active);
+  });
+  const phases = selectedCompetition === 'six' ? SIX_PHASES : ['Spéciaux','Phase de poules','Huitièmes','Quarts','Demi-finales','Petite finale','Finale'];
   document.getElementById('prono-tabs').innerHTML = phases.map(p => {
     const key = p==='Spéciaux'?'specials':p==='Phase de poules'?'poules':p;
     return `<button class="${key===currentPronoTab?'active':''}" onclick="switchPronoTab('${key}',this)">${p}</button>`;
@@ -1401,144 +1359,103 @@ function switchPronoTab(tab, btn) {
   btn.classList.add('active');
   renderPronoContent(tab);
 }
-async function showAllPronos(matchId, matchName) {
+async function showAllPronos(matchId) {
+  const match = ALL_MATCHES.find(m => m.id === matchId);
+  if (!match || (!isLocked(match) && !allResults[matchId])) return;
+  const matchName = escapeRugby(match.home + ' – ' + match.away);
   const modal = document.createElement('div');
   modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px';
   modal.innerHTML = '<div style="background:var(--bg2);border-radius:16px;padding:20px;max-width:500px;width:100%;max-height:80vh;overflow-y:auto;border:1px solid var(--border)"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px"><h3 style="color:var(--gold);font-family:Bebas Neue,sans-serif;font-size:1.4rem;margin:0">👥 ' + matchName + '</h3><button onclick="this.closest(\'div[style*=fixed]\').remove()" style="background:none;border:none;color:var(--text2);font-size:1.5rem;cursor:pointer">✕</button></div><div id="all-pronos-list">Chargement...</div></div>';
   document.body.appendChild(modal);
   modal.addEventListener('click', e => { if (e.target === modal) modal.remove(); });
-  const { data } = await sb.from('pronos').select('pseudo,pick,bonus_off,bonus_def').eq('match_id', matchId);
-  const res = allResults[matchId];
-  if (!data || !data.length) {
-    document.getElementById('all-pronos-list').innerHTML = '<p style="color:var(--text3)">Aucun pronostic saisi.</p>';
-    return;
-  }
-  data.sort((a,b) => a.pseudo.localeCompare(b.pseudo));
-  let html = '';
-  data.forEach(p => {
-    let color = 'var(--text2)';
-    if (res && p.pick) {
-      color = isPickCorrect(p, res) ? 'var(--green)' : 'var(--red)';
-    }
-    html += `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)"><span style="color:var(--text)">${p.pseudo}</span><span style="font-family:'Bebas Neue',sans-serif;font-size:1.1rem;color:${color}">${p.pick||'–'}</span></div>`;
-  });
-  document.getElementById('all-pronos-list').innerHTML = html;
+  const {data,error} = await sb.from('pronos').select('pseudo,pick,home,away').eq('match_id',String(matchId));
+  const list = modal.querySelector('#all-pronos-list');
+  if (error) { list.textContent = 'Les pronostics ne peuvent pas être chargés.'; return; }
+  list.innerHTML = data?.length ? `<ul>${data.map(row => `<li><strong>${escapeRugby(row.pseudo)}</strong> · ${escapeRugby(formatPick(row,match.phase))}</li>`).join('')}</ul>`
+    : '<p>Aucun pronostic saisi.</p>';
 }
   
 function updatePronoBadge() {}
-
-function getMatchNumber(m) {
-  const FIFA_NUMBERS = {
-    73:73, 74:76, 75:74, 76:75,
-    77:78, 78:77, 79:79, 80:80,
-    81:82, 82:81, 83:83, 84:84,
-    85:85, 86:88, 87:86, 88:87
-  };
-  if (FIFA_NUMBERS[m.id] !== undefined) return FIFA_NUMBERS[m.id];
-  if (!m.phase.startsWith('Poule')) return m.id;
-  const sorted = [...ALL_MATCHES].sort((a,b) => a.deadline - b.deadline);
-  return sorted.findIndex(x => x.id === m.id) + 1;
-}
 
 function matchSeparator() {
   return '<div style="border-top:1px solid rgba(255,255,255,0.1);margin:0 20%"></div>';
 }
 
-function pick1n2Button(m, value, label) {
-  const pred = myPronos[m.id] || {};
-  const active = pred.pick === value;
-  const ac = poolColor(m.phase) || 'var(--gold)';
-  return `<button onclick="schedulePronoSave(${m.id},'pick','${value}')" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:1.1rem;letter-spacing:1px;border-radius:6px;border:1px solid ${active?ac:'var(--border)'};background:${active?ac:'var(--bg3)'};color:${active?'#fff':'var(--text2)'};cursor:pointer;box-sizing:border-box">${label}</button>`;
+function formatPick(pred, phase) {
+  if (!pred?.pick) return 'Pas de pronostic';
+  if (!numeric(pred.home) || !numeric(pred.away)) return pred.pick + ' · détail non saisi';
+  if (scoreMode(phase)) return pred.home + ' – ' + pred.away;
+  return pred.pick === 'N' ? 'N · nul' : pred.pick + ' · écart de ' + Math.abs(pred.home - pred.away);
 }
-function halftimeLeaderButtons(m) {
-  const pred = myPronos[m.id] || {};
-  const val = pred.bonus_def; // 'home' | 'draw' | 'away'
-  const ac = poolColor(m.phase) || 'var(--gold)';
-  const mkBtn = (v, txt) => {
-    const active = val === v;
-    return `<button onclick="schedulePronoSave(${m.id},'bonus_def','${v}')" style="flex:1;height:44px;display:flex;align-items:center;justify-content:center;padding:0 4px;font-size:12px;border-radius:5px;border:1px solid ${active?ac:'var(--border)'};background:${active?ac:'var(--bg3)'};color:${active?'#fff':'var(--text3)'};cursor:pointer;box-sizing:border-box">${txt}</button>`;
-  };
-  return `<div style="margin-top:4px">
-    <div style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:5px">Bonus Défensif — Qui mènera à la mi-temps ?</div>
-    <div style="display:flex;gap:4px">${mkBtn('home', m.home)}${mkBtn('draw','Égalité')}${mkBtn('away', m.away)}</div>
-  </div>`;
-}
-function triesInput(m) {
-  const pred = myPronos[m.id] || {};
-  const val = pred.bonus_off !== undefined && pred.bonus_off !== null ? pred.bonus_off : '';
-  const filled = val !== '';
-  const ac = poolColor(m.phase) || 'var(--gold)';
-  return `<div style="margin-top:8px">
-    <div style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:5px">Bonus Offensif — Nombre total d'essais dans le match</div>
-    <div style="display:flex;justify-content:center">
-      <input type="number" min="0" max="30" placeholder="–" value="${val}" oninput="schedulePronoSave(${m.id},'bonus_off',this.value)" style="width:44px;height:44px;padding:0;font-family:'Bebas Neue',sans-serif;font-size:1.1rem;border-radius:6px;border:1px solid ${filled?ac:'var(--border)'};background:${filled?ac:'var(--bg3)'};color:${filled?'#fff':'var(--text)'};text-align:center;box-sizing:border-box">
-    </div>
-  </div>`;
-}
+
 function matchRow(m) {
-  const locked=isLocked(m), pred=myPronos[m.id]||{};
-  const matchNum = getMatchNumber(m);
-  const pc = poolColor(m.phase);
-  const phaseLabelStyle = pc
-    ? `font-family:'Bebas Neue',sans-serif;font-size:0.8rem;letter-spacing:1.5px;color:#fff;background:${pc};padding:2px 10px;border-radius:20px`
-    : `font-family:'Bebas Neue',sans-serif;font-size:0.85rem;letter-spacing:2px;color:var(--gold);opacity:0.8`;
-  const gl = `<div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:6px;gap:8px">
-    <span style="${phaseLabelStyle}">${m.phase}</span>
-    <span style="font-family:'Bebas Neue',sans-serif;font-size:0.8rem;letter-spacing:1px;color:#000;text-transform:uppercase;white-space:nowrap">${new Date(m.deadline).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric'})} ${new Date(m.deadline).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</span>
-    <span style="font-family:'Bebas Neue',sans-serif;font-size:0.85rem;letter-spacing:1px;color:var(--text3)">MATCH ${matchNum}</span>
-  </div>`;
-  // Colonne équipe : drapeau + nom sur une seule ligne, alignée à l'extérieur
-  const teamCol = (team, side) => `<div class="team-col team-col-${side}" style="display:flex;align-items:center;gap:6px;justify-content:${side==='left'?'flex-end':'flex-start'};white-space:nowrap">
-    ${side==='right'?'':flag(team)}
-    <span style="font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:0.3px">${team}</span>
-    ${side==='right'?flagInline(team):''}
-  </div>`;
+  const locked = isLocked(m) || Boolean(allResults[m.id]);
+  const pred = myPronos[m.id] || {};
+  const teams = escapeRugby(m.home) + ' – ' + escapeRugby(m.away);
+  const date = new Intl.DateTimeFormat('fr-FR', {dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Paris'}).format(m.deadline);
+  const heading = `<strong>${teams}</strong><p class="rugby-meta">${m.phase} · ${date} (Paris)</p>`;
+  const exact = scoreMode(m.phase);
   if (locked) {
     const res = allResults[m.id];
-    let badge = '';
-    if (res && pred.pick) {
-      const pts = matchPoints(pred, res, m.phase);
-      if (isPickCorrect(pred, res)) {
-        badge = `<span style="color:var(--green);font-size:12px;font-weight:600">✓ Bon résultat — ${pts} pt${pts>1?'s':''}</span>`;
-      } else {
-        badge = `<span style="color:var(--red);font-size:12px">✗ Raté${pts>0?` — ${pts} pt(s) bonus`:' — 0 pt'}</span>`;
-      }
-    }
-    const real = res ? actualPick(res) : null;
-    const resDisplay = res ? `<span style="font-family:'Bebas Neue',sans-serif;font-size:1.1rem;color:var(--text2)">${res.home}-${res.away} (${real})</span>` : '<span class="locked-badge">Verrouillé</span>';
-    const myPick = pred.pick ? `<span style="font-family:'Bebas Neue',sans-serif;font-size:1.3rem;color:var(--gold)">${pred.pick}</span>` : '<span style="color:var(--text3);font-size:13px">Pas de pronostic</span>';
-    const ht = { home: m.home, draw: 'Égalité', away: m.away };
-    const isPoule = m.phase.startsWith('Poule');
-    const bdLine = (isPoule && res) ? `<div style="font-size:11px;color:${pred.bonus_def===res.bonus_def?'var(--green)':'var(--text3)'}">Bonus Défensif — Toi : ${ht[pred.bonus_def]||'–'} · Réel : ${ht[res.bonus_def]||'–'}</div>` : '';
-    const boLine = (isPoule && res) ? `<div style="font-size:11px;color:${(pred.bonus_off!==undefined&&pred.bonus_off!==null&&pred.bonus_off!==''&&Number(pred.bonus_off)===Number(res.bonus_off))?'var(--green)':'var(--text3)'}">Bonus Offensif — Toi : ${pred.bonus_off!==undefined&&pred.bonus_off!==null&&pred.bonus_off!==''?pred.bonus_off:'–'} · Réel : ${res.bonus_off!==undefined&&res.bonus_off!==null?res.bonus_off:'–'}</div>` : '';
-    return `<div class="match-row${(pc?(' pool-'+m.phase.replace('Poule ','').trim().toLowerCase()):'')}" data-match-id="${m.id}" style="display:block;padding:12px 4px">
-      ${gl}
-      <div class="prono-team-row" style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;column-gap:12px">
-        ${teamCol(m.home,'left')}
-        <div style="text-align:center">${myPick}</div>
-        ${teamCol(m.away,'right')}
-      </div>
-      <div style="text-align:center;margin-top:6px">${bdLine}${boLine}</div>
-      <div style="display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:6px">${resDisplay}${badge}<button onclick="showAllPronos(${m.id},'${(m.home+' vs '+m.away).replace(/'/g,"\\'")}')" style="margin-top:4px;font-size:11px;padding:3px 8px;background:var(--bg3);border:1px solid var(--border);border-radius:6px;color:var(--text2);cursor:pointer">👥 Voir tous</button></div>
-    </div>`;
+    return `<article class="rugby-match" tabindex="-1" data-match-id="${m.id}">${heading}<p>Ton pronostic : ${escapeRugby(formatPick(pred,m.phase))}</p>
+      <p>${res ? `Résultat : ${res.home} – ${res.away}${pred.pick ? ' · ' + matchPoints(pred,res,m.phase) + ' pt(s)' : ''}` : 'Pronostics clos'}</p>
+      <button class="btn btn-outline btn-sm" type="button" onclick="showAllPronos(${m.id})">Voir les pronostics</button></article>`;
   }
-  return `<div class="match-row${(pc?(' pool-'+m.phase.replace('Poule ','').trim().toLowerCase()):'')}" data-match-id="${m.id}" style="display:block;padding:12px 4px">
-    ${gl}
-    <div class="prono-team-row" style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;column-gap:12px">
-      ${teamCol(m.home,'left')}
-      <div style="display:flex;gap:6px">
-        ${pick1n2Button(m,'1','1')}
-        ${pick1n2Button(m,'N','N')}
-        ${pick1n2Button(m,'2','2')}
-      </div>
-      ${teamCol(m.away,'right')}
-    </div>
-    ${m.phase.startsWith('Poule') ? `<div style="max-width:420px;margin:10px auto 0">
-      ${halftimeLeaderButtons(m)}
-      ${triesInput(m)}
-    </div>` : ''}
-    <div id="pst-${m.id}" style="text-align:center;margin-top:6px"><span class="countdown" data-deadline="${new Date(m.deadline).getTime()}" style="color:#24bdb5;font-weight:600"></span></div>
-  </div>`;
+  const input = (name,label,value,min=0) => `<label>${escapeRugby(label)}
+    <input class="form-input" type="number" min="${min}" max="200" step="1" inputmode="numeric" name="${name}" required value="${numeric(value) ? Number(value) : ''}"></label>`;
+  const selectors = [['1',m.home], ...(canDraw(m.phase) ? [['N','Match nul']] : []), ['2',m.away]];
+  const margin = numeric(pred.home) && numeric(pred.away) ? Math.abs(pred.home - pred.away) : '';
+  const fields = exact ? input('home',m.home,pred.home) + input('away',m.away,pred.away)
+    : `<label>Issue<select class="form-input" name="pick" required onchange="syncRugbyMargin(this.form)">
+      <option value="">Choisir</option>${selectors.map(([k,label]) => `<option value="${k}" ${pred.pick===k ? 'selected' : ''}>${k} · ${escapeRugby(label)}</option>`).join('')}</select></label>
+      ${input('margin','Écart de points',pred.pick === 'N' ? 0 : margin, pred.pick === 'N' ? 0 : 1).replace('name="margin"',pred.pick === 'N' ? 'name="margin" disabled' : 'name="margin"')}`;
+  return `<article class="rugby-match" tabindex="-1" data-match-id="${m.id}">${heading}<form class="rugby-pick" onsubmit="saveRugbyPick(event,${m.id})">
+    ${fields}<button class="btn btn-gold" type="submit">Enregistrer</button></form>
+    <p class="rugby-meta" role="status">${pred.pick ? 'Enregistré · ' + escapeRugby(formatPick(pred,m.phase)) : ''}</p></article>`;
+}
+
+function syncRugbyMargin(form) {
+  const margin = form.elements.margin;
+  const draw = form.elements.pick.value === 'N';
+  margin.disabled = draw;
+  margin.min = draw ? 0 : 1;
+  if (draw) margin.value = 0;
+  else if (margin.value === '0') margin.value = '';
+}
+
+async function saveRugbyPick(event, id) {
+  event.preventDefault();
+  if (!sbReady || !currentPseudo) return;
+  const match = ALL_MATCHES.find(m => m.id === id);
+  if (!match || isLocked(match) || allResults[id]) { showToast('Pronostics clos.', 'error'); return; }
+  const form = event.currentTarget;
+  if (!form.reportValidity()) return;
+  const fields = form.elements;
+  let pick, home, away;
+  if (scoreMode(match.phase)) {
+    home = fields.home.valueAsNumber;
+    away = fields.away.valueAsNumber;
+    pick = actualPick({home,away});
+    if (pick === 'N') { showToast('Saisis un score avec un vainqueur.', 'error'); return; }
+  } else {
+    pick = fields.pick.value;
+    const margin = pick === 'N' ? 0 : fields.margin.valueAsNumber;
+    home = pick === '1' ? margin : 0;
+    away = pick === '2' ? margin : 0;
+  }
+  const button = form.querySelector('button[type="submit"]');
+  button.disabled = true;
+  try {
+    const {error} = await sb.from('pronos').upsert(
+      {pseudo:currentPseudo,match_id:String(id),pick,home,away}, {onConflict:'pseudo,match_id'}
+    );
+    if (error) throw error;
+    myPronos[id] = {...myPronos[id],pick,home,away};
+    form.nextElementSibling.textContent = 'Enregistré · ' + formatPick(myPronos[id],match.phase);
+    updateDashboard();
+  } catch (error) {
+    showToast(error.message || 'Impossible d’enregistrer le pronostic.', 'error');
+  } finally { button.disabled = false; }
 }
 
 function renderPronoContent(tab) {
@@ -1573,31 +1490,6 @@ function renderPronoContent(tab) {
   });
 
   c.innerHTML = html;
-}
-function schedulePronoSave(matchId, field, val) {
-  if (!myPronos[matchId]) myPronos[matchId]={};
-  myPronos[matchId][field] = val;
-  // Re-render immediately so button state updates
-  renderPronoContent(currentPronoTab || 'poules');
-  clearTimeout(saveTimers[matchId]);
-  saveTimers[matchId] = setTimeout(async()=>{
-    const p=myPronos[matchId];
-    const match = ALL_MATCHES.find(x => String(x.id) === String(matchId));
-    const isPoule = match && match.phase.startsWith('Poule');
-    const complete = isPoule
-      ? (p.pick && p.bonus_def && p.bonus_off !== undefined && p.bonus_off !== null && p.bonus_off !== '')
-      : !!p.pick;
-    const el=document.getElementById('pst-'+matchId);
-    if (!complete) {
-      if (el) el.innerHTML = isPoule
-        ? '<span style="color:var(--text3);font-size:12px">Réponds aux 3 questions pour valider</span>'
-        : '<span style="color:var(--text3);font-size:12px">Choisis 1, N ou 2 pour valider</span>';
-      return;
-    }
-    await upsertProno(String(matchId), p);
-    if (el) el.innerHTML='<span style="color:var(--green);font-size:13px">✓ Enregistré</span>';
-    updateDashboard();
-  },400);
 }
 async function loadAllSpecialPronos() {
   const { data } = await sb.from('pronos').select('pseudo,special').eq('match_id','special');
@@ -1664,75 +1556,64 @@ function renderSpecials(c) {
 }
 
 // ── Classement ─────────────────────────────────────────────────────────────
-async function loadRanking() {
-  document.getElementById('ranking-table').innerHTML='<div class="empty-state"><p>Chargement...</p></div>';
-
-  const [{ data: snapshots }, { data: players }, { data: pronoCounts }] = await Promise.all([
-    sb.from('ranking_snapshots').select('pseudo,points,points_match,points_bd,points_bo,position,match_number').order('position', { ascending: true }),
-    sb.from('players').select('pseudo'),
-    sb.from('pronos').select('pseudo').neq('match_id','special').limit(20000)
-  ]);
-
-  const counts = {};
-  (pronoCounts||[]).forEach(r => { counts[r.pseudo] = (counts[r.pseudo]||0) + 1; });
-
-  let ranked;
-  if (snapshots && snapshots.length > 0) {
-    const lastMatch = Math.max(...snapshots.map(s => s.match_number||0));
-    const lastSnaps = snapshots.filter(s => s.match_number === lastMatch);
-    // Dédoublonner par pseudo (garder le meilleur score en cas de doublon)
-    const dedupMap = {};
-    lastSnaps.forEach(s => {
-      if (!dedupMap[s.pseudo] || s.points > dedupMap[s.pseudo].points) dedupMap[s.pseudo] = s;
-    });
-    ranked = Object.values(dedupMap).map(s => ({ pseudo: s.pseudo, points: s.points, pointsMatch: s.points_match||0, pointsBD: s.points_bd||0, pointsBO: s.points_bo||0, count: counts[s.pseudo]||0 }));
-    (players||[]).forEach(p => {
-      if (!ranked.find(r => r.pseudo === p.pseudo))
-        ranked.push({ pseudo: p.pseudo, points: 0, pointsMatch: 0, pointsBD: 0, pointsBO: 0, count: counts[p.pseudo]||0 });
-    });
-  } else {
-    await loadResults();
-    const { data:allPronos } = await sb.from('pronos').select('pseudo,match_id,pick,bonus_off,bonus_def,special');
-    if (!players||!players.length) { document.getElementById('ranking-table').innerHTML='<div class="empty-state"><p>Aucun participant.</p></div>'; return; }
-    const byPseudo = {};
-    players.forEach(p=>{ byPseudo[p.pseudo]={ pronos:{}, special:{} }; });
-    (allPronos||[]).forEach(r=>{
-      if (!byPseudo[r.pseudo]) byPseudo[r.pseudo]={ pronos:{}, special:{} };
-      if (r.match_id==='special') byPseudo[r.pseudo].special=r.special||{};
-      else byPseudo[r.pseudo].pronos[r.match_id]={ pick:r.pick, bonus_off:r.bonus_off, bonus_def:r.bonus_def };
-    });
-    ranked = Object.entries(byPseudo).map(([pseudo,d])=>{
-      const sc=computeScore(d.pronos,d.special);
-      return { pseudo, ...sc, count:Object.keys(d.pronos).length };
-    });
-  }
-  ranked.sort((a,b)=>b.points-a.points);
-
-  if (currentPseudo) {
-    const pos = ranked.findIndex(r=>r.pseudo===currentPseudo);
-    const rankEl = document.getElementById('my-rank');
-    if (rankEl) rankEl.textContent = pos>=0 ? '#'+(pos+1) : '–';
-    const me = ranked.find(r=>r.pseudo===currentPseudo);
-    if (me) { document.getElementById('my-total').textContent=me.points; }
-  }
-  document.getElementById('stat-participants').textContent = ranked.length;
-
-  const rankGrid = '40px 1fr 90px 110px 110px 110px';
-  let html=`<div class="rank-row header" style="grid-template-columns:${rankGrid}"><div></div><div>Participant</div><div style="text-align:center">Points Totaux</div><div style="text-align:center">Résultats Matchs</div><div style="text-align:center">Bonus Défensif</div><div style="text-align:center">Bonus Offensif</div></div>`;
-  ranked.forEach((r,i)=>{
-    const medals=['🥇','🥈','🥉'];
-    const cls = i===0?'gold':i===1?'silver':i===2?'bronze':'';
-    const isMe = r.pseudo===currentPseudo;
-    html+=`<div class="rank-row" style="grid-template-columns:${rankGrid};${isMe?'background:rgba(52,85,115,0.07)':''}">
-      <div class="rank-num ${cls}">${medals[i]||('#'+(i+1))}</div>
-      <div class="rank-pseudo">${r.pseudo}${isMe?' <span style="font-size:13px;color:var(--gold)">(moi)</span>':''}</div>
-      <div class="rank-pts" style="text-align:center">${r.points}</div>
-      <div style="text-align:center">${r.pointsMatch||0}</div>
-      <div style="text-align:center">${r.pointsBD||0}</div>
-      <div style="text-align:center">${r.pointsBO||0}</div>
-    </div>`;
+let rugbyRankingRequest = 0;
+async function loadRanking(scope = selectedRanking) {
+  const request = ++rugbyRankingRequest;
+  selectedRanking = scope;
+  const table = document.getElementById('ranking-table');
+  document.querySelectorAll('[data-ranking]').forEach(button => {
+    const active = button.dataset.ranking === scope;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', active);
   });
-  document.getElementById('ranking-table').innerHTML=html;
+  table.textContent = 'Chargement…';
+  try {
+    const rows = [];
+    const players = [];
+    for (let start = 0;; start += 500) {
+      const response = await sb.from('players').select('pseudo').order('pseudo').range(start,start+499);
+      if (response.error) throw response.error;
+      players.push(...response.data);
+      if (response.data.length < 500) break;
+    }
+    for (let start = 0;; start += 500) {
+      const response = await sb.from('pronos').select('pseudo,match_id,pick,home,away,special')
+        .order('pseudo').order('match_id').range(start,start+499);
+      if (response.error) throw response.error;
+      rows.push(...response.data);
+      if (response.data.length < 500) break;
+    }
+    if (request !== rugbyRankingRequest) return;
+    const byPlayer = new Map(players.map(({pseudo}) => [pseudo,{picks:{},special:{}}]));
+    for (const row of rows) {
+      const state = byPlayer.get(row.pseudo);
+      if (!state) continue;
+      if (row.match_id === 'special') state.special = row.special || {};
+      else state.picks[row.match_id] = row;
+    }
+    const ranked = [...byPlayer].map(([pseudo,state]) => {
+      const six = computeScore(state.picks,state.special,'six').points;
+      const cdm = computeScore(state.picks,state.special,'cdm').points;
+      return {pseudo,six,cdm,total:six+cdm};
+    });
+    const me = ranked.find(player => player.pseudo === currentPseudo);
+    if (me) {
+      document.getElementById('my-rank').textContent = '#' + (ranked.filter(player => player.total > me.total).length+1);
+      document.getElementById('my-total').textContent = me.total;
+    }
+    ranked.sort((a,b) => b[scope]-a[scope] || a.pseudo.localeCompare(b.pseudo,'fr'));
+    const general = scope === 'total';
+    let rank = 0;
+    table.innerHTML = `<table class="rugby-ranking"><caption>${COMPETITION_LABELS[scope]}</caption><thead>
+      <tr><th>Rang</th><th>Participant</th>${general ? '<th>Six Nations</th><th>Coupe du monde</th>' : ''}<th>Points</th></tr>
+      </thead><tbody>${ranked.map((player,i) => {
+        if (!i || player[scope] !== ranked[i-1][scope]) rank=i+1;
+        return `<tr><td>${rank}</td><td>${escapeRugby(player.pseudo)}${player.pseudo===currentPseudo ? ' (moi)' : ''}</td>
+          ${general ? `<td>${player.six}</td><td>${player.cdm}</td>` : ''}<td><strong>${player[scope]}</strong></td></tr>`;
+      }).join('')}</tbody></table>`;
+  } catch (error) {
+    if (request === rugbyRankingRequest) table.textContent = error.message || 'Classement indisponible.';
+  }
 }
 
 // ── Admin ──────────────────────────────────────────────────────────────────
@@ -1758,7 +1639,7 @@ async function adminTab(btn,id) {
   if (id==='admin-edit-regles') openAdminRegles();
 }
 async function renderAdminMatches() {
-  const phases=['Poule A','Poule B','Poule C','Poule D','Poule E','Poule F','Huitièmes','Quarts','Demi-finales','Petite finale','Finale'];
+  const phases=[...SIX_PHASES,'Poule A','Poule B','Poule C','Poule D','Poule E','Poule F','Huitièmes','Quarts','Demi-finales','Petite finale','Finale'];
   let html='';
   phases.forEach(ph=>{
     const ms=ALL_MATCHES.filter(m=>m.phase===ph).sort((a,b)=>a.deadline-b.deadline); if (!ms.length) return;
@@ -1766,46 +1647,17 @@ async function renderAdminMatches() {
     html+=`<div class="group-header"${phc?` style="background:${phc};color:#fff;border-color:${phc}"`:''}>${ph}</div><div class="form-card" style="margin-bottom:8px">`;
     ms.forEach(m=>{
       const res=allResults[m.id]||{};
-      const isPoule = m.phase.startsWith('Poule');
-      const htOpts = [['home', m.home], ['draw', 'Égalité'], ['away', m.away]];
-      const htBtns = htOpts.map(([v,txt]) => {
-        const active = res.bonus_def === v;
-        return `<button type="button" data-mid="${m.id}" data-val="${v}" onclick="adminSetBonusDef(${m.id},'${v}',this)" style="flex:1;padding:4px 2px;font-size:11px;border-radius:5px;border:1px solid ${active?'var(--gold)':'var(--border)'};background:${active?'var(--gold)':'var(--bg3)'};color:${active?'#111':'var(--text3)'};cursor:pointer">${txt}</button>`;
-      }).join('');
       html+=`<div style="display:grid;grid-template-columns:1fr 50px auto 50px 1fr;gap:6px;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)">
         <div class="team-name left" style="font-size:14px">${flag(m.home)}${m.home}</div>
         <input class="score-input" type="number" min="0" max="100" placeholder="–" id="res-${m.id}-h" value="${res.home!==undefined?res.home:''}">
         <div class="vs" style="font-size:16px">–</div>
         <input class="score-input" type="number" min="0" max="100" placeholder="–" id="res-${m.id}-a" value="${res.away!==undefined?res.away:''}">
         <div class="team-name right" style="font-size:14px">${m.away}${flagInline(m.away)}</div>
-        ${isPoule ? `<div style="grid-column:1/-1;display:flex;gap:16px;align-items:center;font-size:12px;color:var(--text3);padding-top:4px;flex-wrap:wrap">
-          <div style="display:flex;align-items:center;gap:6px">
-            <span>Bonus Offensif — Essais réels :</span>
-            <input type="number" min="0" max="30" placeholder="–" id="res-${m.id}-boff" value="${res.bonus_off!==undefined&&res.bonus_off!==null?res.bonus_off:''}" style="width:52px;padding:3px 5px;font-size:12px;border-radius:5px;border:1px solid var(--border);background:var(--bg3);color:var(--text);text-align:center">
-          </div>
-          <div style="display:flex;align-items:center;gap:6px;flex:1;min-width:200px">
-            <span>Bonus Défensif — Menait à la MT :</span>
-            <div style="display:flex;gap:4px;flex:1" id="res-${m.id}-bdef-wrap">${htBtns}</div>
-          </div>
-        </div>` : ''}
       </div>`;
     });
     html+='</div>';
   });
   document.getElementById('admin-matches-list').innerHTML=html;
-}
-const adminBonusDef = {};
-function adminSetBonusDef(matchId, val, btnEl) {
-  adminBonusDef[matchId] = val;
-  const wrap = btnEl.closest('[id$="-bdef-wrap"]');
-  if (wrap) {
-    [...wrap.children].forEach(b => {
-      const active = b.dataset.val === val;
-      b.style.border = '1px solid ' + (active ? 'var(--gold)' : 'var(--border)');
-      b.style.background = active ? 'var(--gold)' : 'var(--bg3)';
-      b.style.color = active ? '#111' : 'var(--text3)';
-    });
-  }
 }
 async function saveAdminResults() {
   const btn=document.getElementById('save-results-btn');
@@ -1813,19 +1665,14 @@ async function saveAdminResults() {
   const upserts=[];
   ALL_MATCHES.forEach(m=>{
     const h=document.getElementById(`res-${m.id}-h`), a=document.getElementById(`res-${m.id}-a`);
-    const boff=document.getElementById(`res-${m.id}-boff`);
-    const existingRes = allResults[m.id] || {};
-    const bdef = adminBonusDef[m.id] !== undefined ? adminBonusDef[m.id] : (existingRes.bonus_def || null);
-    if (h&&a&&h.value!==''&&a.value!=='') upserts.push({
-      match_id:String(m.id), home:parseInt(h.value), away:parseInt(a.value),
-      bonus_off: boff && boff.value!=='' ? parseInt(boff.value) : null,
-      bonus_def: bdef
-    });
+    if (h && a && h.value !== '' && a.value !== '' && h.checkValidity() && a.checkValidity()) {
+      upserts.push({match_id:String(m.id),home:h.valueAsNumber,away:a.valueAsNumber});
+    }
   });
   if (upserts.length) {
     const { error } = await sb.from('results').upsert(upserts,{onConflict:'match_id'});
     if (error) showToast('Erreur : '+error.message,'error');
-    else { showToast(`${upserts.length} résultats enregistrés !`); await loadResults(); takeRankingSnapshot(); renderLastResult(); }
+    else { showToast(`${upserts.length} résultats enregistrés !`); await loadResults(); takeRankingSnapshot(); updateDashboard(); loadRanking(); }
   } else showToast('Aucun score à enregistrer','info');
   btn.innerHTML='Enregistrer les résultats'; btn.disabled=false;
 }
@@ -1843,7 +1690,7 @@ async function saveSpecialResults() {
   const totalgoals=document.getElementById('real-goals')?.value.trim()||'';
   const { error } = await sb.from('special_results').upsert({id:1,winner,top4,totalgoals},{onConflict:'id'});
   if (error) showToast('Erreur : '+error.message,'error');
-  else { specialResults={winner,top4,totalgoals}; showToast('Résultats spéciaux enregistrés !'); }
+  else { specialResults={winner,top4,totalgoals}; showToast('Résultats spéciaux enregistrés !'); updateDashboard(); loadRanking(); }
 }
 async function renderAdminParticipants() {
   document.getElementById('admin-participants-list').innerHTML='<p style="color:var(--text3);font-size:16px">Chargement...</p>';
@@ -2209,7 +2056,7 @@ async function loadStats_page() {
   container.innerHTML = '<div class="empty-state"><p>Calcul en cours...</p></div>';
 
   await loadResults();
-  const { data: allPronos } = await sb.from('pronos').select('pseudo,match_id,pick,bonus_off,bonus_def').limit(20000);
+  const { data: allPronos } = await sb.from('pronos').select('pseudo,match_id,pick,home,away,bonus_off,bonus_def').limit(20000);
   const { data: players } = await sb.from('players').select('pseudo');
 
   if (!players || !players.length) {
@@ -2223,9 +2070,9 @@ async function loadStats_page() {
   (allPronos || []).forEach(r => {
     if (r.match_id === 'special') return;
     if (!pronosByMatch[r.match_id]) pronosByMatch[r.match_id] = [];
-    pronosByMatch[r.match_id].push({ pseudo: r.pseudo, pick: r.pick, bonus_off: r.bonus_off, bonus_def: r.bonus_def });
+    pronosByMatch[r.match_id].push({ pseudo: r.pseudo, pick:r.pick, home:r.home, away:r.away, bonus_off: r.bonus_off, bonus_def: r.bonus_def });
     if (!pronosByPseudo[r.pseudo]) pronosByPseudo[r.pseudo] = [];
-    pronosByPseudo[r.pseudo].push({ match_id: r.match_id, pick: r.pick, bonus_off: r.bonus_off, bonus_def: r.bonus_def });
+    pronosByPseudo[r.pseudo].push({ match_id: r.match_id, pick:r.pick, home:r.home, away:r.away, bonus_off: r.bonus_off, bonus_def: r.bonus_def });
   });
 
   const matchesWithResult = ALL_MATCHES.filter(m => allResults[m.id]);
@@ -2428,7 +2275,7 @@ async function takeRankingSnapshot() {
   const { data: spData } = await sb.from('special_results').select('*').limit(1);
   specialResults = spData && spData[0] ? spData[0] : {};
 
-  const { data: allPronos } = await sb.from('pronos').select('pseudo,match_id,pick,bonus_off,bonus_def,special');
+  const { data: allPronos } = await sb.from('pronos').select('pseudo,match_id,pick,home,away,bonus_off,bonus_def,special');
   const { data: players } = await sb.from('players').select('pseudo');
   if (!players || !players.length) return;
 
@@ -2437,7 +2284,7 @@ async function takeRankingSnapshot() {
   (allPronos||[]).forEach(r => {
     if (!byPseudo[r.pseudo]) return;
     if (r.match_id==='special') byPseudo[r.pseudo].special = r.special||{};
-    else byPseudo[r.pseudo].pronos[r.match_id] = { pick:r.pick, bonus_off:r.bonus_off, bonus_def:r.bonus_def };
+    else byPseudo[r.pseudo].pronos[r.match_id] = { pick:r.pick, home:r.home, away:r.away, bonus_off:r.bonus_off, bonus_def:r.bonus_def };
   });
 
   const ranked = Object.entries(byPseudo).map(([pseudo, d]) => {
@@ -2600,13 +2447,13 @@ async function computeFullRankingForDiploma() {
     });
   } else {
     await loadResults();
-    const { data: allPronos } = await sb.from('pronos').select('pseudo,match_id,pick,bonus_off,bonus_def,special');
+    const { data: allPronos } = await sb.from('pronos').select('pseudo,match_id,pick,home,away,bonus_off,bonus_def,special');
     const byPseudo = {};
     (players || []).forEach(p => { byPseudo[p.pseudo] = { pronos: {}, special: {} }; });
     (allPronos || []).forEach(r => {
       if (!byPseudo[r.pseudo]) byPseudo[r.pseudo] = { pronos: {}, special: {} };
       if (r.match_id === 'special') byPseudo[r.pseudo].special = r.special || {};
-      else byPseudo[r.pseudo].pronos[r.match_id] = { pick:r.pick, bonus_off:r.bonus_off, bonus_def:r.bonus_def };
+      else byPseudo[r.pseudo].pronos[r.match_id] = { pick:r.pick, home:r.home, away:r.away, bonus_off:r.bonus_off, bonus_def:r.bonus_def };
     });
     ranked = Object.entries(byPseudo).map(([pseudo, d]) => {
       const sc = computeScore(d.pronos, d.special);
@@ -2629,7 +2476,7 @@ async function getResultsOrder() {
 async function computeLongestStreak(pseudo) {
   await loadResults();
   const [{ data }, orderMap] = await Promise.all([
-    sb.from('pronos').select('match_id,pick,bonus_off,bonus_def').eq('pseudo', pseudo).neq('match_id', 'special'),
+    sb.from('pronos').select('match_id,pick,home,away,bonus_off,bonus_def').eq('pseudo', pseudo).neq('match_id', 'special'),
     getResultsOrder()
   ]);
   const predMap = {};
@@ -2668,12 +2515,12 @@ async function computeSpecialPoints(pseudo) {
 async function computePhaseRankings() {
   await loadResults();
   const { data: players } = await sb.from('players').select('pseudo');
-  const { data: allPronos } = await sb.from('pronos').select('pseudo,match_id,pick,bonus_off,bonus_def');
+  const { data: allPronos } = await sb.from('pronos').select('pseudo,match_id,pick,home,away,bonus_off,bonus_def');
   const pronosByMatch = {};
   (allPronos || []).forEach(r => {
     if (r.match_id === 'special') return;
     if (!pronosByMatch[r.match_id]) pronosByMatch[r.match_id] = [];
-    pronosByMatch[r.match_id].push({ pseudo: r.pseudo, pick: r.pick, bonus_off: r.bonus_off, bonus_def: r.bonus_def });
+    pronosByMatch[r.match_id].push({ pseudo: r.pseudo, pick:r.pick, home:r.home, away:r.away, bonus_off: r.bonus_off, bonus_def: r.bonus_def });
   });
   const phaseDefs = [
     { key: 'poules', filter: m => m.phase.startsWith('Poule') },
@@ -2724,7 +2571,7 @@ async function computePhaseRankings() {
 async function computeMatchGridData(pseudo) {
   await loadResults();
   const [{ data: predsData }, orderMap] = await Promise.all([
-    sb.from('pronos').select('match_id,pick,bonus_off,bonus_def').eq('pseudo', pseudo).neq('match_id', 'special'),
+    sb.from('pronos').select('match_id,pick,home,away,bonus_off,bonus_def').eq('pseudo', pseudo).neq('match_id', 'special'),
     getResultsOrder()
   ]);
   const predMap = {};
@@ -2889,11 +2736,11 @@ async function generateDiploma(pseudo, prenom, nom) {
 // ── Page publique de résultats ──────────────────────────────────────────────
 async function computeAllTop3Data() {
   await loadResults();
-  const { data: allPronos } = await sb.from('pronos').select('pseudo,match_id,pick,bonus_off,bonus_def,created_at').neq('match_id', 'special').limit(20000);
+  const { data: allPronos } = await sb.from('pronos').select('pseudo,match_id,pick,home,away,bonus_off,bonus_def,created_at').neq('match_id', 'special').limit(20000);
   const pronosByMatch = {};
   (allPronos || []).forEach(r => {
     if (!pronosByMatch[r.match_id]) pronosByMatch[r.match_id] = [];
-    pronosByMatch[r.match_id].push({ pseudo: r.pseudo, pick: r.pick, bonus_off: r.bonus_off, bonus_def: r.bonus_def, created_at: r.created_at });
+    pronosByMatch[r.match_id].push({ pseudo: r.pseudo, pick:r.pick, home:r.home, away:r.away, bonus_off: r.bonus_off, bonus_def: r.bonus_def, created_at: r.created_at });
   });
   const normTeam = s => (s || '').toString().trim().toLowerCase();
 
@@ -3049,7 +2896,7 @@ async function computeOnzeType(precomputed) {
   precomputed = precomputed || {};
   const [{ data: players }, { data: allPronos }, { data: specialPronos }, orderMap, overall, phaseRankings, specialRanking, { data: allSnaps }, top3] = await Promise.all([
     sb.from('players').select('pseudo'),
-    sb.from('pronos').select('pseudo,match_id,pick,bonus_off,bonus_def').neq('match_id', 'special').limit(20000),
+    sb.from('pronos').select('pseudo,match_id,pick,home,away,bonus_off,bonus_def').neq('match_id', 'special').limit(20000),
     sb.from('pronos').select('pseudo,special').eq('match_id', 'special'),
     getResultsOrder(),
     precomputed.overall ? Promise.resolve(precomputed.overall) : computeFullRankingForDiploma(),
